@@ -110,7 +110,7 @@ export function HorarioDocente() {
             <Tarjeta className="overflow-hidden">
               <GrillaHorario asignaciones={filtradas} mostrarDocente={false} />
             </Tarjeta>
-            <LeyendaNiveles />
+            <LeyendaNiveles asignaciones={horario?.asignaciones ?? []} />
           </>
         )}
       </div>
