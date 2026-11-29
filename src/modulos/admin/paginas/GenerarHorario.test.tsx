@@ -63,7 +63,7 @@ describe('Generar horario (RF-17, RF-19, RNF-13, RNF-18)', () => {
     ).toBeInTheDocument()
     expect(await screen.findByText('18')).toBeInTheDocument()
     expect(screen.getByText('1')).toBeInTheDocument()
-    expect(screen.getAllByText('Dura')).toHaveLength(5)
+    expect(screen.getAllByText('Dura')).toHaveLength(6)
     expect(screen.getByText('Blanda')).toBeInTheDocument()
   })
 

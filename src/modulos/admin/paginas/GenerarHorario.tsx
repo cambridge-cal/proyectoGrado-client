@@ -44,6 +44,7 @@ const DURAS = [
   'Un grupo no puede tener dos clases a la vez',
   'El docente debe tener disponibilidad en la franja',
   'El grupo no supera la capacidad del aula',
+  'El grupo va en una franja de su jornada y su intensidad semanal',
 ]
 const TIPOS: Array<{ valor: TipoAula; texto: string }> = [
   { valor: 'SALON', texto: 'Salón' },

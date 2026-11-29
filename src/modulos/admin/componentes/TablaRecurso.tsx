@@ -75,7 +75,10 @@ export function TablaRecurso<T extends { id: string }>({
     onSuccess: async (_r, fila) => {
       setPorEliminar(null)
       await clienteConsultas.invalidateQueries({ queryKey: [clave[0]] })
-      onAviso({ tipo: 'exito', texto: `Se eliminó ${eliminar!.nombre(fila)}.` })
+      onAviso({
+        tipo: 'exito',
+        texto: `Se eliminó ${eliminar!.nombre(fila).replace(/\.$/, '')}.`,
+      })
     },
     onError: (error) => {
       setPorEliminar(null)
