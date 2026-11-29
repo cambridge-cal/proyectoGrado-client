@@ -187,12 +187,26 @@ export function GrillaHorario({
   )
 }
 
-/** Leyenda de colores por nivel (recomendación 3 de docs/diseno.md). */
-export function LeyendaNiveles() {
+/**
+ * Leyenda de colores por nivel (recomendación 3 de docs/diseno.md). Solo muestra los
+ * colores que aparecen en la grilla: si ningún nivel sigue el MCER, no hay leyenda.
+ */
+export function LeyendaNiveles({
+  asignaciones,
+}: {
+  asignaciones?: AsignacionDetalle[]
+}) {
+  const presentes = LEYENDA_NIVELES.filter(
+    (n) =>
+      !asignaciones ||
+      asignaciones.some((a) => grupoNivel(a.grupo?.nivel) === n.grupo),
+  )
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-texto-suave">
-      <span className="font-semibold text-texto">Niveles:</span>
-      {LEYENDA_NIVELES.map((n) => (
+      {presentes.length > 0 && (
+        <span className="font-semibold text-texto">Niveles:</span>
+      )}
+      {presentes.map((n) => (
         <Insignia key={n.grupo} tono={TONO_NIVEL[n.grupo]}>
           {n.texto}
         </Insignia>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { AsignacionDetalle, Jornada } from '../tipos'
 import { Selector } from '../ui'
-import { grupoNivel, LEYENDA_NIVELES, NOMBRE_JORNADA } from './formato'
+import { NOMBRE_JORNADA } from './formato'
 
 export interface Filtros {
   docente: string
@@ -9,6 +9,7 @@ export interface Filtros {
   nivel: string
   jornada: string
 }
+const ORDEN_JORNADAS: Jornada[] = ['MAÑANA', 'TARDE', 'NOCHE']
 const SIN_FILTROS: Filtros = { docente: '', aula: '', nivel: '', jornada: '' }
 
 const unicos = <T,>(
@@ -34,15 +35,19 @@ export function useFiltrosHorario(
     asignaciones.map((a) => a.aula),
     (a) => a.id,
   ).sort((a, b) => a.codigo.localeCompare(b.codigo))
-  const jornadas = [
-    ...new Set(asignaciones.map((a) => a.grupo?.jornada).filter(Boolean)),
-  ] as Jornada[]
+  // Los niveles salen de los grupos del horario: la academia usa sus propios códigos de nivel.
+  const niveles = [
+    ...new Set(asignaciones.map((a) => a.grupo?.nivel).filter(Boolean)),
+  ].sort((a, b) => a!.localeCompare(b!)) as string[]
+  const jornadas = ORDEN_JORNADAS.filter((j) =>
+    asignaciones.some((a) => a.grupo?.jornada === j),
+  )
 
   const filtradas = asignaciones.filter(
     (a) =>
       (!filtros.docente || a.docente?.id === filtros.docente) &&
       (!filtros.aula || a.aula?.id === filtros.aula) &&
-      (!filtros.nivel || grupoNivel(a.grupo?.nivel) === filtros.nivel) &&
+      (!filtros.nivel || a.grupo?.nivel === filtros.nivel) &&
       (!filtros.jornada || a.grupo?.jornada === filtros.jornada),
   )
   const cambiar =
@@ -79,7 +84,7 @@ export function useFiltrosHorario(
         onChange={cambiar('nivel')}
         opciones={[
           { valor: '', texto: 'Todos' },
-          ...LEYENDA_NIVELES.map((n) => ({ valor: n.grupo, texto: n.texto })),
+          ...niveles.map((n) => ({ valor: n, texto: n })),
         ]}
         className="w-full sm:w-40"
       />

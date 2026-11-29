@@ -194,7 +194,7 @@ export function Horarios() {
               <Tarjeta className="overflow-hidden">
                 <GrillaHorario asignaciones={filtradas} />
               </Tarjeta>
-              <LeyendaNiveles />
+              <LeyendaNiveles asignaciones={horario?.asignaciones ?? []} />
               {horario.validacion.observaciones.length > 0 && (
                 <Tarjeta className="p-5">
                   <TituloTarjeta
