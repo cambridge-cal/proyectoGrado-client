@@ -1,5 +1,6 @@
 import { api } from '../../../compartido/api'
 import type {
+  AsignacionVigente,
   Aula,
   Curso,
   DiaSemana,
@@ -74,6 +75,13 @@ export const docentes = {
   ...recurso<DocenteConfig>('/docentes'),
   disponibilidad: async (id: string) =>
     (await api.get<Franja[]>(`/docentes/${id}/disponibilidad`)).data,
+  /** Franjas en las que el docente ya tiene clase en el horario vigente. */
+  asignacionesVigentes: async (id: string) =>
+    (
+      await api.get<AsignacionVigente[]>(
+        `/docentes/${id}/asignaciones-vigentes`,
+      )
+    ).data,
   guardarDisponibilidad: async (id: string, franjaIds: string[]) =>
     (await api.put<Franja[]>(`/docentes/${id}/disponibilidad`, { franjaIds }))
       .data,

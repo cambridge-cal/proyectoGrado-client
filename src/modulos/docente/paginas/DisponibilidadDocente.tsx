@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Save } from 'lucide-react'
 import { useState } from 'react'
 import { mensajeDeError } from '../../../compartido/api'
+import { AvisoConflictosHorario } from '../../../compartido/disponibilidad/AvisoConflictosHorario'
+import { mapaAsignadas } from '../../../compartido/disponibilidad/asignaciones'
 import { GrillaDisponibilidad } from '../../../compartido/disponibilidad/GrillaDisponibilidad'
 import { Aviso, Boton, EncabezadoPagina, Tarjeta } from '../../../compartido/ui'
 import { franjas } from '../../admin/servicios/configuracion'
@@ -24,7 +26,12 @@ export function DisponibilidadDocente() {
     queryKey: ['mi-disponibilidad'],
     queryFn: miDisponibilidad.obtener,
   })
+  const asignaciones = useQuery({
+    queryKey: ['mi-disponibilidad', 'asignaciones-vigentes'],
+    queryFn: miDisponibilidad.asignaciones,
+  })
   const actual = seleccion ?? new Set((mia.data ?? []).map((f) => f.id))
+  const asignadas = mapaAsignadas(asignaciones.data)
 
   const guardar = useMutation({
     mutationFn: () => miDisponibilidad.guardar([...actual]),
@@ -49,7 +56,7 @@ export function DisponibilidadDocente() {
     <>
       <EncabezadoPagina
         titulo="Mi disponibilidad"
-        descripcion="Marca las franjas en las que puedes dictar clase. El motor de horarios solo te asigna en ellas."
+        descripcion="Marca las franjas en las que puedes dictar clase. El motor de horarios solo te asigna en ellas. Las franjas en azul son tus clases del horario vigente."
         acciones={
           <Boton
             onClick={() => guardar.mutate()}
@@ -62,6 +69,7 @@ export function DisponibilidadDocente() {
       />
       <div className="space-y-4 p-4 sm:p-8">
         {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
+        <AvisoConflictosHorario asignadas={asignadas} seleccionadas={actual} />
         {error ? (
           <Aviso tipo="error">{mensajeDeError(error)}</Aviso>
         ) : (
@@ -79,6 +87,7 @@ export function DisponibilidadDocente() {
                 <GrillaDisponibilidad
                   franjas={todas.data ?? []}
                   seleccionadas={actual}
+                  asignadas={asignadas}
                   onCambiar={(nueva) => {
                     setAviso(null)
                     setSeleccion(nueva)

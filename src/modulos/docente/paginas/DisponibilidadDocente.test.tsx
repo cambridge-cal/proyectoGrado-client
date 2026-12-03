@@ -11,7 +11,11 @@ vi.mock('../../admin/servicios/configuracion', () => ({
   franjas: { todas: vi.fn() },
 }))
 vi.mock('../servicios/disponibilidad', () => ({
-  miDisponibilidad: { obtener: vi.fn(), guardar: vi.fn() },
+  miDisponibilidad: {
+    obtener: vi.fn(),
+    guardar: vi.fn(),
+    asignaciones: vi.fn(),
+  },
 }))
 
 const f = (
@@ -35,6 +39,7 @@ describe('Mi disponibilidad (RF-16)', () => {
     vi.resetAllMocks()
     vi.mocked(franjas.todas).mockResolvedValue([lunes7, lunes9, martes7])
     vi.mocked(miDisponibilidad.obtener).mockResolvedValue([martes7])
+    vi.mocked(miDisponibilidad.asignaciones).mockResolvedValue([])
   })
 
   it('marca un día completo desde su encabezado y guarda', async () => {
@@ -79,6 +84,35 @@ describe('Mi disponibilidad (RF-16)', () => {
     expect(
       screen.getByText('1 franjas disponibles · cambios sin guardar'),
     ).toBeInTheDocument()
+  })
+
+  it('muestra sus clases del horario vigente y deja marcarlas como no disponibles', async () => {
+    vi.mocked(miDisponibilidad.asignaciones).mockResolvedValue([
+      { franjaId: 'c', grupos: ['LJ-1830-FRA-I'] },
+    ])
+    vi.mocked(miDisponibilidad.guardar).mockResolvedValue([])
+    const { usuario } = renderizar(<DisponibilidadDocente />)
+    const conClase = await screen.findByRole('button', {
+      name: 'Martes 07:00 a 09:00: disponible, con clase de LJ-1830-FRA-I',
+    })
+    expect(conClase).toHaveTextContent('LJ-1830-FRA-I')
+    expect(screen.queryByText(/quedó marcada como no disponible/)).toBeNull()
+
+    await usuario.click(conClase)
+    expect(
+      screen.getByRole('button', {
+        name: 'Martes 07:00 a 09:00: no disponible, con clase de LJ-1830-FRA-I (en conflicto)',
+      }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      screen.getByText(
+        /1 franja con clase en el horario vigente quedó marcada/,
+      ),
+    ).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Guardar' }))
+    await waitFor(() =>
+      expect(miDisponibilidad.guardar).toHaveBeenCalledWith([]),
+    )
   })
 
   it('explica el error cuando la cuenta no tiene perfil de docente', async () => {

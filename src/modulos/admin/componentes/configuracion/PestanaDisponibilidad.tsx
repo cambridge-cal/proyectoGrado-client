@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarClock, Save } from 'lucide-react'
 import { useState } from 'react'
 import { mensajeDeError } from '../../../../compartido/api'
+import { AvisoConflictosHorario } from '../../../../compartido/disponibilidad/AvisoConflictosHorario'
+import { mapaAsignadas } from '../../../../compartido/disponibilidad/asignaciones'
 import { GrillaDisponibilidad } from '../../../../compartido/disponibilidad/GrillaDisponibilidad'
 import { Aviso, Boton, EstadoVacio, Selector } from '../../../../compartido/ui'
 import { docentes, franjas } from '../../servicios/configuracion'
@@ -32,6 +34,13 @@ export function PestanaDisponibilidad({
     queryFn: () => docentes.disponibilidad(docenteId),
     enabled: Boolean(docenteId),
   })
+
+  const asignaciones = useQuery({
+    queryKey: ['disponibilidad', docenteId, 'asignaciones-vigentes'],
+    queryFn: () => docentes.asignacionesVigentes(docenteId),
+    enabled: Boolean(docenteId),
+  })
+  const asignadas = mapaAsignadas(asignaciones.data)
 
   const guardadas = new Set((disponibilidad.data ?? []).map((f) => f.id))
   const seleccion =
@@ -96,6 +105,12 @@ export function PestanaDisponibilidad({
           <Aviso tipo="error">{mensajeDeError(disponibilidad.error)}</Aviso>
         ) : (
           <>
+            <div className="mb-3">
+              <AvisoConflictosHorario
+                asignadas={asignadas}
+                seleccionadas={seleccion}
+              />
+            </div>
             <p className="mb-3 text-sm text-texto-suave" role="status">
               {seleccion.size} franjas disponibles
               {hayCambios ? ' · cambios sin guardar' : ''}
@@ -103,6 +118,7 @@ export function PestanaDisponibilidad({
             <GrillaDisponibilidad
               franjas={todasFranjas.data ?? []}
               seleccionadas={seleccion}
+              asignadas={asignadas}
               onCambiar={(nueva) => setCambios({ docenteId, seleccion: nueva })}
               deshabilitada={disponibilidad.isPending || guardar.isPending}
             />

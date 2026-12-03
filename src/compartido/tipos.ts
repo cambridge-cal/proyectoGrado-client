@@ -131,6 +131,12 @@ export interface Aula {
   activa: boolean
 }
 
+/** Franja en la que el docente tiene clase en el horario vigente, con los grupos que dicta. */
+export interface AsignacionVigente {
+  franjaId: string
+  grupos: string[]
+}
+
 export interface Franja {
   id: string
   /** Días en que se repite el bloque, por ejemplo MAR, MIE y JUE. */
