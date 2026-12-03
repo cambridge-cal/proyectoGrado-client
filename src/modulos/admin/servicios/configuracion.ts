@@ -45,6 +45,13 @@ export const grupos = {
   ...recurso<Grupo>('/grupos'),
   regenerarCodigo: async (id: string) =>
     (await api.post<Grupo>(`/grupos/${id}/regenerar-codigo`)).data,
+  /** Qué se afecta al eliminar el grupo, para avisarlo antes de confirmar. */
+  impactoEliminacion: async (id: string) =>
+    (
+      await api.get<{ inscritos: number; enHorarioActivo: boolean }>(
+        `/grupos/${id}/impacto-eliminacion`,
+      )
+    ).data,
 }
 export const franjas = {
   ...recurso<Franja>('/franjas-horarias'),

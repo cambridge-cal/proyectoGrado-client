@@ -7,6 +7,7 @@ import { Insignia, Selector } from '../../../../compartido/ui'
 import { cursos, grupos } from '../../servicios/configuracion'
 import { FormularioRecurso, type CampoFormulario } from '../FormularioRecurso'
 import { TablaRecurso } from '../TablaRecurso'
+import { AvisoEliminarGrupo } from './AvisoEliminarGrupo'
 import { BarraPestana, type PropsPestana } from './comun'
 import { aNumero, texto } from './formato'
 
@@ -153,6 +154,7 @@ export function PestanaGrupos({ onAviso }: PropsPestana) {
         eliminar={{
           ejecutar: (g) => grupos.eliminar(g.id),
           nombre: (g) => `el grupo ${g.codigo}`,
+          advertencia: (g) => <AvisoEliminarGrupo grupoId={g.id} />,
         }}
         onAviso={onAviso}
       />

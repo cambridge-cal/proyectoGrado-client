@@ -52,7 +52,8 @@ export function TablaRecurso<T extends { id: string }>({
   eliminar?: {
     ejecutar: (fila: T) => Promise<unknown>
     nombre: (fila: T) => string
-    advertencia?: string
+    /** Texto fijo, o contenido calculado para la fila que se va a eliminar. */
+    advertencia?: string | ((fila: T) => ReactNode)
   }
   accionesExtra?: (fila: T) => ReactNode
   onAviso: (aviso: AvisoConfiguracion) => void
@@ -200,8 +201,10 @@ export function TablaRecurso<T extends { id: string }>({
           onCancelar={() => setPorEliminar(null)}
           onConfirmar={() => porEliminar && borrar.mutate(porEliminar)}
         >
-          {eliminar.advertencia ??
-            'Si tiene datos asociados, el sistema no lo eliminará para conservar la integridad de la información (RNF-19).'}
+          {typeof eliminar.advertencia === 'function'
+            ? porEliminar && eliminar.advertencia(porEliminar)
+            : (eliminar.advertencia ??
+              'Si tiene datos asociados, el sistema no lo eliminará para conservar la integridad de la información (RNF-19).')}
         </DialogoConfirmacion>
       )}
     </>
