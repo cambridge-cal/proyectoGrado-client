@@ -38,6 +38,7 @@ vi.mock('../servicios/configuracion', () => {
     docentes: {
       ...recurso(),
       disponibilidad: vi.fn(),
+      asignacionesVigentes: vi.fn(),
       guardarDisponibilidad: vi.fn(),
     },
   }
@@ -107,6 +108,7 @@ describe('Configuración académica (RF-09 a RF-16)', () => {
     vi.mocked(docentes.listar).mockResolvedValue(pagina([docente]))
     vi.mocked(franjas.todas).mockResolvedValue([lunes, martes])
     vi.mocked(docentes.disponibilidad).mockResolvedValue([lunes])
+    vi.mocked(docentes.asignacionesVigentes).mockResolvedValue([])
   })
 
   it('muestra los períodos en la primera pestaña', async () => {
