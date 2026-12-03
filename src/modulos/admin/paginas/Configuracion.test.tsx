@@ -1,9 +1,20 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { DocenteConfig, Franja, Periodo } from '../../../compartido/tipos'
+import type {
+  DocenteConfig,
+  Franja,
+  Grupo,
+  Periodo,
+} from '../../../compartido/tipos'
 import { errorApi } from '../../../pruebas/errores'
 import { renderizar } from '../../../pruebas/renderizar'
-import { docentes, franjas, periodos } from '../servicios/configuracion'
+import {
+  cursos,
+  docentes,
+  franjas,
+  grupos,
+  periodos,
+} from '../servicios/configuracion'
 import { Configuracion } from './Configuracion'
 
 vi.mock('../servicios/configuracion', () => {
@@ -18,7 +29,11 @@ vi.mock('../servicios/configuracion', () => {
     niveles: recurso(),
     cursos: recurso(),
     aulas: recurso(),
-    grupos: { ...recurso(), regenerarCodigo: vi.fn() },
+    grupos: {
+      ...recurso(),
+      regenerarCodigo: vi.fn(),
+      impactoEliminacion: vi.fn(),
+    },
     franjas: { ...recurso(), crearLote: vi.fn(), todas: vi.fn() },
     docentes: {
       ...recurso(),
@@ -58,6 +73,25 @@ const martes: Franja = {
   horaInicio: '07:00',
   horaFin: '09:00',
   bloque: 2,
+}
+const grupo: Grupo = {
+  id: 'g1',
+  codigo: 'LJ-1830-FRA-I',
+  cupoMaximo: 9,
+  jornada: 'NOCHE',
+  intensidadHoraria: null,
+  codigoAcceso: '9KFXZRWS',
+  curso: {
+    id: 'c1',
+    nombre: 'Francés I',
+    intensidadHoraria: 6,
+    nivelIdioma: {
+      id: 'n1',
+      codigo: 'FRA-I',
+      nombre: 'Francés I',
+      idioma: 'Francés',
+    },
+  },
 }
 const pagina = <T,>(datos: T[]) => ({
   datos,
@@ -112,6 +146,33 @@ describe('Configuración académica (RF-09 a RF-16)', () => {
     expect(
       await screen.findByText('El período tiene horarios asociados.'),
     ).toBeInTheDocument()
+  })
+
+  it('al eliminar un grupo avisa cuántos estudiantes pierden el acceso y si está en el horario (RF-12)', async () => {
+    vi.mocked(cursos.listar).mockResolvedValue(pagina([grupo.curso]))
+    vi.mocked(grupos.listar).mockResolvedValue(pagina([grupo]))
+    vi.mocked(grupos.impactoEliminacion).mockResolvedValue({
+      inscritos: 9,
+      enHorarioActivo: true,
+    })
+    vi.mocked(grupos.eliminar).mockResolvedValue(undefined)
+    const { usuario } = renderizar(<Configuracion />, '/?pestana=grupos')
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: 'Eliminar el grupo LJ-1830-FRA-I',
+      }),
+    )
+    expect(
+      await screen.findByText(
+        /Hay 9 estudiantes inscritos que perderán el acceso/,
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/El grupo está en el horario vigente/),
+    ).toBeInTheDocument()
+    expect(grupos.impactoEliminacion).toHaveBeenCalledWith('g1')
+    await usuario.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await waitFor(() => expect(grupos.eliminar).toHaveBeenCalledWith('g1'))
   })
 
   it('abre la disponibilidad de un docente desde su fila y la guarda', async () => {
